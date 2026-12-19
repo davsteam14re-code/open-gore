@@ -9,6 +9,8 @@
 <body>
   <div id="game"></div>
   <div id="vignette"></div>
+  <div id="grain"></div>
+  <div id="blood-edges"></div>
   <div id="hurt-flash"></div>
 
   <!-- ================= HUD DE JOGO ================= -->
@@ -28,6 +30,22 @@
       <div id="weapon-name">Pistola</div>
       <div id="weapon-ammo">12 <small>/ ∞</small></div>
       <div id="reload-label" class="hidden">RECARREGANDO…</div>
+    </div>
+
+    <div id="body-hud" class="panel-chip">
+      <svg class="body-svg" viewBox="0 0 60 120" aria-hidden="true">
+        <circle id="reg-head" class="reg" cx="30" cy="10" r="7" />
+        <rect id="reg-torso" class="reg" x="19" y="20" width="22" height="38" rx="8" />
+        <rect id="reg-armL" class="reg" x="8" y="22" width="8" height="35" rx="4" />
+        <rect id="reg-armR" class="reg" x="44" y="22" width="8" height="35" rx="4" />
+        <rect id="reg-legL" class="reg" x="20" y="60" width="9" height="52" rx="4" />
+        <rect id="reg-legR" class="reg" x="31" y="60" width="9" height="52" rx="4" />
+      </svg>
+      <div class="body-info">
+        <span class="body-label">SANGUE</span>
+        <b id="blood-volume">5,0 L / 5,0 L</b>
+        <div class="blood-bar"><i id="blood-bar-fill"></i></div>
+      </div>
     </div>
 
     <div id="hint-bar">

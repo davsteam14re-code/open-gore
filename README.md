@@ -4,7 +4,18 @@ Sandbox 3D de gore com física, feito para PC (teclado + mouse) em HTML, CSS e J
 
 ## Como abrir
 
-Abra `index.html` no navegador (Edge/Chrome). Para o mouse look, clique na tela para travar o cursor.
+- **Aplicativo nativo:** `dist\OpenGore.exe` (janela própria, sem barra de navegador; F11 alterna tela cheia).
+- **No navegador:** abra `index.html` no Edge/Chrome.
+
+Para o mouse look, clique na tela para travar o cursor.
+
+## Build do aplicativo (Windows)
+
+```powershell
+.\build_gore.ps1
+```
+
+O script gera o ícone (`desktop\icon.ico`), limpa `build/` e `dist/` e roda o PyInstaller com `--onefile --windowed --name OpenGore`, embutindo `index.html`, `style.css`, `game.js` e `lib\three.min.js`. O launcher é `desktop\launcher.py` (pywebview/WebView2). Resultado: `dist\OpenGore.exe`.
 
 ## Controles
 
@@ -28,7 +39,7 @@ Na cirurgia: **1-5** selecionam ferramenta (bisturi, pinça, agulha, serra ósse
 
 ## Mapas
 
-- **Room** - sala fechada aconchegante, 3 alvos.
+- **Room** - sala fechada de concreto cru, escura, com uma única luz de teto, cone de luz, névoa densa e granulação; 3 alvos.
 - **Cidade** - cidade média/grande com ruas, calçadas, prédios, becos, carros e postes; 9 alvos espalhados.
 - **Armazém** - galpão industrial com caixas, prateleiras e barris.
 - **Beco Urbano** - beco de tijolos, dutos, lixo e grafite.
@@ -54,7 +65,11 @@ Cada arma tem viewmodel low-poly próprio, som sintetizado e comportamento de da
 - Ferimento deforma a malha no ponto exato, com sangramento contínuo de tocos e feridas.
 - Dummies com reação de dor, medo, fuga, queda, ragdoll simples e levantar (zumbis).
 - Zumbis verdes andam até o jogador e só caem de vez com a cabeça destruída.
-- Alvos normais podem ser homem ou mulher (proporções, silhueta, cabelo e altura variados).
+- Alvos normais podem ser homem ou mulher (proporções, silhueta, cabelo e altura variados), civis ou soldados táticos com capacete e colete.
+
+## HUD
+
+Silhueta do corpo no canto inferior esquerdo com as regiões feridas acendendo em vermelho, volume de sangue ("5,0 L / 5,0 L"), contadores, arma e munição no canto inferior direito e FPS no topo.
 
 ## Modo cirurgia
 
@@ -83,12 +98,15 @@ Three.js r149 (build UMD clássica) para funcionar via `file://` sem servidor e 
 
 - `shot-menu.png` - menu principal
 - `shot-weapons.png` - menu de armas
-- `shot-room.png` - mapa Room em jogo
+- `shot-room.png` - mapa Room em jogo (versão clara original)
+- `shot-room-dark.png` - Room escuro com HUD de silhueta, soldado e corpos no chão
 - `shot-city.png` - mapa Cidade
 - `shot-surgery.png` - modo cirurgia com órgãos expostos e sutura
 - `shot-chop.png` - boneco com cortes parciais
 - `shot-third-ragdoll.png` - câmera em 3ª pessoa
 - `shot-zombie.png` - dummy zumbi
+- `shot-chainsaw.png` - motosserra ativa
+- `shot-room-final.png` - Room na versão final clara
 
 ## Limitações conhecidas (honestas)
 

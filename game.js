@@ -615,14 +615,14 @@
     room: {
       id: 'room', name: 'Room', theme: 'room', half: 7.5, wallH: 3.4,
       desc: 'Sala fechada e aconchegante. 2-3 alvos.',
-      sky: 0x171a1f,
-      fog: null,
+      sky: 0x0b0c0f,
+      fog: { color: 0x101114, near: 4, far: 26 },
       dummies: [
         { x: -2.6, z: 1.6, type: 'normal' },
         { x: 2.4, z: -1.4, type: 'normal' },
         { x: 0.4, z: -4.2, type: 'zombie' },
       ],
-      light: { hemi: 0.35, sun: 0xffe6c4, sunI: 0.5, sunPos: [5, 9, 4], amb: 0.25 },
+      light: { hemi: 0.1, sun: 0xffe0b0, sunI: 0.12, sunPos: [3, 8, 3], amb: 0.04 },
       thumb: { pos: [4.6, 2.6, 5.2], look: [0, 1.2, 0] },
     },
     cidade: {
@@ -995,6 +995,46 @@
     addBox(g, 0.1, 0.5, 1.6, 4.6, 3.0, -6.7, matStd({ color: 0x2c5a3c, roughness: 0.6 }));
   }
 
+  // Room sombrio e vazio: concreto cru, uma unica luz de teto e nevoa densa.
+  function buildRoomDark(def, g, ctx) {
+    const half = def.half, H = def.wallH;
+    const floorMat = texturedMat(TEX.concrete(), 4, 4, { roughness: 0.94, metalness: 0.03, envMapIntensity: 0.08 });
+    const wallMat = texturedMat(TEX.plaster(), 3, 2, { roughness: 0.96, color: 0x8c8d90 });
+    const ceilMat = matStd({ color: 0x4e5054, roughness: 0.96 });
+    addArenaShell(g, def, floorMat, wallMat, { ceiling: ceilMat, baseboard: matStd({ color: 0x2b2d30, roughness: 0.9 }) });
+
+    // porta de metal
+    const doorMat = matStd({ color: 0x363a3e, roughness: 0.5, metalness: 0.55, envMap, envMapIntensity: 0.35 });
+    addBox(g, 1.5, 2.6, 0.12, 0, 1.3, -half + 0.06, doorMat);
+    addBox(g, 1.72, 0.12, 0.18, 0, 2.68, -half + 0.08, matStd({ color: 0x232629, roughness: 0.7 }));
+    addBox(g, 0.07, 0.32, 0.1, 0.56, 1.18, -half + 0.16, matStd({ color: 0x8a8f94, metalness: 0.7, roughness: 0.3 }));
+
+    // ralo central
+    addCyl(g, 0.3, 0.3, 0.02, 16, 0, 0.015, 2.6, matStd({ color: 0x292b2e, metalness: 0.6, roughness: 0.4 }), { cast: false });
+    for (let i = -1; i <= 1; i++) addBox(g, 0.5, 0.03, 0.05, 0, 0.03, 2.6 + i * 0.12, matStd({ color: 0x18191b, roughness: 0.6 }), { cast: false });
+
+    // luminaria pendente unica
+    addCyl(g, 0.015, 0.015, 0.9, 4, 0, H - 0.45, 0, matStd({ color: 0x1e1f21 }), { cast: false });
+    addCyl(g, 0.42, 0.6, 0.22, 14, 0, H - 0.98, 0, matStd({ color: 0x2c3033, emissive: 0xffe6b8, emissiveIntensity: 0.5, roughness: 0.55 }), { cast: false });
+    const bulb = new THREE.PointLight(0xffd9a0, 1.4, 20, 2);
+    bulb.position.set(0, H - 1.15, 0);
+    g.add(bulb);
+
+    // cone de luz volumetrico
+    const coneTex = makeTexture('light-cone', 64, 128, (gg, w, h) => {
+      const gr = gg.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, 'rgba(255,230,190,.55)');
+      gr.addColorStop(1, 'rgba(255,230,190,0)');
+      gg.fillStyle = gr; gg.fillRect(0, 0, w, h);
+    });
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(3.4, H - 0.9, 24, 1, true),
+      new THREE.MeshBasicMaterial({ map: coneTex, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    cone.position.set(0, (H - 0.9) / 2, 0);
+    g.add(cone);
+  }
+
   function buildWarehouse(def, g, ctx) {
     const half = def.half;
     const floorMat = texturedMat(TEX.concrete(), 8, 8, { roughness: 0.88, metalness: 0.05 });
@@ -1159,7 +1199,7 @@
 
   function buildMapGeometry(def, g, ctx) {
     switch (def.theme) {
-      case 'room': return buildRoom(def, g, ctx);
+      case 'room': return buildRoomDark(def, g, ctx);
       case 'city': return buildCity(def, g, ctx);
       case 'warehouse': return buildWarehouse(def, g, ctx);
       case 'alley': return buildAlley(def, g, ctx);
@@ -1198,7 +1238,7 @@
     g.add(fill);
 
     if (def.theme === 'room') {
-      const lamp = new THREE.PointLight(0xffe2b8, 0.9, 14, 2);
+      const lamp = new THREE.PointLight(0xffe2b8, 0.35, 14, 2);
       lamp.position.set(0, def.wallH - 1, 0);
       g.add(lamp);
     }
@@ -1311,7 +1351,7 @@
       } else {
         if (this.puddles.length >= this.maxPuddles) this.puddles.shift();
         const p = {
-          u: uv.u, v: uv.v, r: rand(6, 12), maxR: rand(26, 80),
+          u: uv.u, v: uv.v, r: rand(6, 12), maxR: rand(40, 130),
           alpha: 0.5, grow: 0, seed: (Math.random() * 1e9) | 0,
         };
         this.puddles.push(p);
@@ -1520,9 +1560,10 @@
       else if (s.plane.position.x > 0 && dir.x > 0.15) wallPoint.x = half - 0.1;
       else continue;
       wallPoint.y = clamp(point.y + rand(-0.6, 1.2), 0.2, MAPS[state.mapId].wallH - 0.2);
-      if (chance(0.5 + big * 0.2)) {
+      if (chance(0.72 + big * 0.15)) {
         s.splat(wallPoint, rand(0.18, 0.5) * big, rand(0.45, 0.95));
-        if (chance(0.5)) s.splat(wallPoint, rand(0.1, 0.25), 0.7);
+        if (chance(0.6)) s.splat(wallPoint, rand(0.1, 0.25), 0.7);
+        if (chance(0.35)) s.splat(tmpV3.copy(wallPoint).add(new THREE.Vector3(rand(-0.6, 0.6), rand(-0.3, 0.3), rand(-0.6, 0.6))), rand(0.06, 0.18), 0.55);
       }
     }
   }
@@ -1595,7 +1636,7 @@
       this.vel[i3] = (d.x + rand(-spread, spread)) * speed;
       this.vel[i3 + 1] = (d.y + rand(-spread, spread)) * speed + rand(0.4, 2.2);
       this.vel[i3 + 2] = (d.z + rand(-spread, spread)) * speed;
-      const c = new THREE.Color().setHSL(rand(0.985, 1.005), rand(0.72, 0.95), rand(0.16, 0.34));
+      const c = new THREE.Color().setHSL(rand(0.985, 1.005), rand(0.72, 0.95), rand(0.2, 0.4));
       if (opts.color) c.set(opts.color);
       this.col[i3] = c.r; this.col[i3 + 1] = c.g; this.col[i3 + 2] = c.b;
       const s = opts.size !== undefined ? opts.size : rand(0.05, 0.16);
@@ -1952,6 +1993,7 @@
     splatterAt(point, back, power, power > 1.6 ? 2 : 1);
     flashes.flash(point, 0.06 + power * 0.03);
     addBlood(0.12 * power + rand(0, 0.08));
+    state.goreEdge = Math.min(1, (state.goreEdge || 0) + 0.14 * power);
     Sfx.impact(opts.bone ? 'bone' : 'flesh', clamp(0.5 + power * 0.25, 0.5, 1.4));
     hitstop(0.04);
     if (opts.bone) spawnBoneShard(point, back);
@@ -2087,6 +2129,8 @@
     pos: new THREE.Vector3(0, 0, 5),
     yaw: 0, pitch: -0.06,
     hp: 100,
+    blood: 5.0,
+    damage: { head: 0, torso: 0, armL: 0, armR: 0, legL: 0, legR: 0 },
     bob: 0,
     moving: false,
     vel: new THREE.Vector3(),
@@ -2131,6 +2175,7 @@
     constructor(opts = {}) {
       this.type = opts.type === 'zombie' ? 'zombie' : 'normal';
       this.sex = opts.sex || (chance(0.5) ? 'm' : 'f');
+      this.look = opts.look || (chance(0.28) ? 'soldier' : 'civil');
       this.hf = this.sex === 'f' ? rand(0.92, 0.98) : rand(0.98, 1.05);
       this.root = new THREE.Group();
       this.root.position.set(opts.x || 0, 0, opts.z || 0);
@@ -2200,13 +2245,19 @@
       this.pantsMat = new THREE.MeshStandardMaterial({ color: zombie ? 0x2f3829 : pick(PANTS_COLORS), roughness: 0.95 });
       this.shoeMat = new THREE.MeshStandardMaterial({ color: zombie ? 0x2a2a24 : pick([0x24262a, 0xd8d4c8, 0x5a3a2a]), roughness: 0.8 });
       this.hairMat = new THREE.MeshStandardMaterial({ color: zombie ? 0x24301e : pick(HAIR_COLORS), roughness: 0.95 });
+      if (this.look === 'soldier') {
+        this.shirtMat.color.set(zombie ? 0x3d4632 : pick([0x3a423c, 0x3f444a, 0x4a4a38]));
+        this.pantsMat.color.set(zombie ? 0x2f3829 : pick([0x2b302b, 0x30343a]));
+        this.shoeMat.color.set(0x17191b);
+        this.shoeMat.roughness = 0.9;
+      }
 
-      const sx = (fem ? 0.185 : 0.23);
-      const hx = (fem ? 0.145 : 0.12);
-      const chestTop = fem ? 0.165 : 0.205;
-      const chestBot = fem ? 0.15 : 0.155;
-      const abTop = fem ? 0.155 : 0.145;
-      const abBot = fem ? 0.17 : 0.13;
+      const sx = (fem ? 0.17 : 0.215);
+      const hx = (fem ? 0.13 : 0.11);
+      const chestTop = fem ? 0.15 : 0.185;
+      const chestBot = fem ? 0.135 : 0.15;
+      const abTop = fem ? 0.14 : 0.135;
+      const abBot = fem ? 0.155 : 0.12;
 
       // ---------- tronco ----------
       const chest = this.addPart('chest', {
@@ -2233,12 +2284,12 @@
 
       // ---------- cabeca ----------
       const head = this.addPart('head', {
-        parent: 'chest', joint: [0, 0, 0], kind: 'head', hp: 3, mass: 3.4, radius: 0.16, len: 0.3,
+        parent: 'chest', joint: [0, 0, 0], kind: 'head', hp: 3, mass: 3.4, radius: 0.14, len: 0.3,
         mat: this.skinMat,
         geo: () => {
-          const g = new THREE.SphereGeometry(0.145, 16, 12);
-          g.scale(1, 1.1, 1);
-          g.translate(0, 0.15, 0);
+          const g = new THREE.SphereGeometry(0.128, 18, 14);
+          g.scale(0.96, 1.16, 1);
+          g.translate(0, 0.14, 0);
           return g;
         },
       });
@@ -2310,6 +2361,35 @@
         });
       }
 
+      // equipamento militar (depois de todos os membros existirem)
+      if (this.look === 'soldier') this.buildSoldierGear(head);
+
+      // articulacoes visiveis + detalhes de roupa (menos "massinha")
+      const jointSkin = new THREE.MeshStandardMaterial({ color: this.skinMat.color, roughness: 0.7 });
+      const jointCloth = new THREE.MeshStandardMaterial({ color: this.shirtMat.color, roughness: 0.95 });
+      for (const side of ['L', 'R']) {
+        const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.044, 8, 6), jointSkin);
+        elbow.position.y = 0.004;
+        this.byId['forearm' + side].mesh.add(elbow);
+        const knee = new THREE.Mesh(new THREE.SphereGeometry(0.056, 8, 6), this.pantsMat);
+        knee.position.y = 0.004;
+        this.byId['shin' + side].mesh.add(knee);
+        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 6), jointCloth);
+        shoulder.position.y = -0.004;
+        this.byId['upperArm' + side].mesh.add(shoulder);
+      }
+      // cinto
+      const belt = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.04, 0.2), new THREE.MeshStandardMaterial({ color: 0x241c16, roughness: 0.75 }));
+      belt.position.y = -this.Y(0.2) + 0.015;
+      this.byId.abdomen.mesh.add(belt);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.035, 0.015), new THREE.MeshStandardMaterial({ color: 0x9a8a5a, roughness: 0.4, metalness: 0.6 }));
+      buckle.position.set(0, -this.Y(0.2) + 0.015, 0.102);
+      this.byId.abdomen.mesh.add(buckle);
+      // gola da camisa
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 0.05, 10, 1, true), new THREE.MeshStandardMaterial({ color: this.shirtMat.color, roughness: 0.9, side: THREE.DoubleSide }));
+      collar.position.y = -0.025;
+      this.byId.chest.mesh.add(collar);
+
       // sombra falsa suave sob o boneco
       const blobTex = makeTexture('blob-shadow', 128, 128, (g, w, h) => {
         const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
@@ -2325,27 +2405,46 @@
     }
 
     buildFace(head) {
-      const eyeMat = new THREE.MeshBasicMaterial({ color: this.type === 'zombie' ? 0x2a0505 : 0x171a1d });
-      const eyeGeo = new THREE.SphereGeometry(0.017, 8, 6);
       const f = {};
-      f.eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-      f.eyeL.position.set(-0.052, 0.19, 0.137);
-      f.eyeL.scale.z = 0.5;
-      f.eyeR = f.eyeL.clone();
-      f.eyeR.position.x = 0.052;
-      head.mesh.add(f.eyeL, f.eyeR);
+      const scleraMat = new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.45 });
+      const pupilMat = new THREE.MeshBasicMaterial({ color: this.type === 'zombie' ? 0x5a0808 : 0x191b1e });
+      const browMat = new THREE.MeshStandardMaterial({ color: this.hairMat.color, roughness: 0.9 });
+      const mouthMat = new THREE.MeshStandardMaterial({ color: 0x4a1618, roughness: 0.7 });
 
-      const browMat = new THREE.MeshBasicMaterial({ color: this.hairMat.color });
-      const browGeo = new THREE.BoxGeometry(0.048, 0.011, 0.012);
-      f.browL = new THREE.Mesh(browGeo, browMat);
-      f.browL.position.set(-0.052, 0.222, 0.138);
-      f.browR = f.browL.clone();
-      f.browR.position.x = 0.052;
-      head.mesh.add(f.browL, f.browR);
+      // pescoco
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.05, 0.11, 8), this.skinMat);
+      neck.position.y = 0.01;
+      head.mesh.add(neck);
 
-      const mouthMat = new THREE.MeshBasicMaterial({ color: 0x3a1012 });
-      f.mouth = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.016, 0.012), mouthMat);
-      f.mouth.position.set(0, 0.095, 0.141);
+      const eyeY = 0.158, eyeZ = 0.113;
+      for (const s of [-1, 1]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 8), scleraMat);
+        eye.position.set(s * 0.046, eyeY, eyeZ);
+        eye.scale.set(1, 1.15, 0.55);
+        head.mesh.add(eye);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), pupilMat);
+        pupil.position.set(s * 0.046, eyeY, eyeZ + 0.011);
+        head.mesh.add(pupil);
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.011, 0.012), browMat);
+        brow.position.set(s * 0.046, 0.195, 0.108);
+        head.mesh.add(brow);
+        if (s === -1) { f.eyeL = eye; f.browL = brow; } else { f.eyeR = eye; f.browR = brow; }
+        // orelhas
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), this.skinMat);
+        ear.position.set(s * 0.12, 0.145, -0.005);
+        ear.scale.set(0.5, 1, 0.8);
+        head.mesh.add(ear);
+      }
+
+      // nariz
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.038, 4), this.skinMat);
+      nose.position.set(0, 0.135, 0.118);
+      nose.rotation.x = Math.PI / 2;
+      nose.rotation.z = Math.PI / 4;
+      head.mesh.add(nose);
+
+      f.mouth = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.011, 0.01), mouthMat);
+      f.mouth.position.set(0, 0.083, 0.118);
       head.mesh.add(f.mouth);
 
       this.face = f;
@@ -2357,20 +2456,49 @@
         ? pick(['long', 'bun', 'short', 'long'])
         : pick(['short', 'short', 'bun', 'long']);
       const cap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.162, 12, 8, 0, TAU, 0, Math.PI * 0.62),
+        new THREE.SphereGeometry(0.144, 14, 9, 0, TAU, 0, Math.PI * 0.6),
         this.hairMat
       );
-      cap.position.y = 0.16;
-      cap.scale.set(1.03, 1.05, 1.03);
+      cap.position.y = 0.15;
+      cap.scale.set(1.03, 1.06, 1.03);
       head.mesh.add(cap);
+      // franja
+      const fringe = new THREE.Mesh(new THREE.BoxGeometry(this.sex === 'f' ? 0.16 : 0.13, 0.035, 0.02), this.hairMat);
+      fringe.position.set(0, 0.19, 0.1);
+      fringe.rotation.x = 0.25;
+      head.mesh.add(fringe);
       if (style === 'long') {
-        const back = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.07), this.hairMat);
-        back.position.set(0, 0.06, -0.105);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 0.06), this.hairMat);
+        back.position.set(0, 0.05, -0.1);
         head.mesh.add(back);
       } else if (style === 'bun') {
-        const bun = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), this.hairMat);
-        bun.position.set(0, 0.23, -0.1);
+        const bun = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), this.hairMat);
+        bun.position.set(0, 0.22, -0.09);
         head.mesh.add(bun);
+      }
+    }
+
+    buildSoldierGear(head) {
+      const zombie = this.type === 'zombie';
+      const helmetMat = new THREE.MeshStandardMaterial({ color: zombie ? 0x343d2a : 0x2e332f, roughness: 0.55, metalness: 0.2 });
+      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.148, 14, 9, 0, TAU, 0, Math.PI * 0.6), helmetMat);
+      helmet.position.y = 0.155;
+      helmet.scale.set(1.06, 1.02, 1.06);
+      head.mesh.add(helmet);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.16, 0.02, 14), helmetMat);
+      brim.position.y = 0.152;
+      head.mesh.add(brim);
+      const vestMat = new THREE.MeshStandardMaterial({ color: zombie ? 0x333b2a : 0x262c26, roughness: 0.9 });
+      const vest = new THREE.Mesh(new THREE.BoxGeometry(0.335, 0.36, 0.27), vestMat);
+      vest.position.y = -this.Y(0.19);
+      this.byId.chest.mesh.add(vest);
+      for (const s of [-1, 1]) {
+        const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.06), vestMat);
+        pouch.position.set(s * 0.11, -this.Y(0.2), 0.14);
+        this.byId.chest.mesh.add(pouch);
+        const pad = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), vestMat);
+        pad.position.y = 0.01;
+        this.byId['shin' + (s < 0 ? 'L' : 'R')].mesh.add(pad);
       }
     }
 
@@ -2875,6 +3003,10 @@
   // Dano no jogador (usado por zumbis e testes)
   function hurtPlayer(amount) {
     player.hp = Math.max(0, player.hp - amount);
+    player.blood = Math.max(0.3, player.blood - amount * 0.012);
+    player.damage.torso = Math.min(1, player.damage.torso + amount * 0.05);
+    const reg = pick(['armL', 'armR', 'head', 'legL', 'legR']);
+    player.damage[reg] = Math.min(1, player.damage[reg] + amount * 0.035);
     state.hurt = 1;
     shake(0.5);
     Sfx.impact('flesh', 1);
@@ -2887,6 +3019,26 @@
         if (player.body) player.body.downT = 0;
       }
     }
+  }
+
+  // Silhueta do corpo no HUD: regioes feridas acendem em vermelho
+  let bodyHudT = 0;
+  function updateBodyHUD(dt) {
+    bodyHudT += dt;
+    if (bodyHudT < 0.1) return;
+    bodyHudT = 0;
+    const d = player.damage;
+    for (const k of ['head', 'torso', 'armL', 'armR', 'legL', 'legR']) {
+      const el = $('#reg-' + k);
+      if (el) el.style.fill = `rgba(214, 20, 36, ${(0.1 + d[k] * 0.88).toFixed(2)})`;
+      d[k] = Math.max(0, d[k] - 0.008);
+    }
+    const b = $('#blood-volume');
+    if (b) b.textContent = `${player.blood.toFixed(1).replace('.', ',')} L / 5,0 L`;
+    const fill = $('#blood-bar-fill');
+    if (fill) fill.style.width = (player.blood / 5 * 100) + '%';
+    const vig = $('#vignette');
+    if (vig) vig.classList.toggle('low-blood', player.blood < 2.5);
   }
 
   // ------------------------------------------------------------
@@ -3052,66 +3204,159 @@
     return g;
   }
 
+  // Texturas procedurais dos viewmodels de melee
+  function vmWoodTex() {
+    return makeTexture('vm-wood', 128, 128, (g, w, h) => {
+      g.fillStyle = '#5a3d25'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 44; i++) {
+        g.strokeStyle = `rgba(${randInt(40, 70)}, ${randInt(24, 40)}, ${randInt(10, 22)}, ${rand(0.2, 0.6)})`;
+        g.lineWidth = rand(0.5, 1.8);
+        g.beginPath();
+        const y = rand(0, h);
+        g.moveTo(0, y);
+        g.bezierCurveTo(w * 0.3, y + rand(-4, 4), w * 0.7, y + rand(-4, 4), w, y + rand(-3, 3));
+        g.stroke();
+      }
+      speckle(g, w, h, 220, ['#2a1a10', '#7a5a3a'], 0.4, 1.4, 0.3);
+    });
+  }
+
+  function vmMetalTex() {
+    return makeTexture('vm-metal', 128, 128, (g, w, h) => {
+      g.fillStyle = '#33373c'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 300; i++) {
+        g.globalAlpha = rand(0.04, 0.18);
+        g.strokeStyle = chance(0.5) ? '#0c0e10' : '#aeb4ba';
+        g.beginPath();
+        const y = rand(0, h);
+        g.moveTo(rand(0, w), y); g.lineTo(rand(0, w), y + rand(-1, 1)); g.stroke();
+      }
+      g.globalAlpha = 1;
+      speckle(g, w, h, 90, ['#6b3a22', '#1a1c1f', '#8a4a2a'], 0.5, 2.2, 0.4);
+      scratches(g, w, h, 24, '#c9d0d6', 0.18);
+    });
+  }
+
   function buildMeleeVM(w) {
     const g = new THREE.Group();
-    const steel = vmMat(0xc7ccd2, { metalness: 0.85, roughness: 0.22 });
-    const darkSteel = vmMat(0x4a5057, { metalness: 0.8, roughness: 0.35 });
-    const wood = vmMat(0x6b4a2e, { metalness: 0.05, roughness: 0.8 });
-    const darkWood = vmMat(0x3a2a1c, { roughness: 0.9 });
-    const red = vmMat(0x7a1a1c, { roughness: 0.6 });
-    const hand = vmMat(0x8a6a52, { roughness: 0.8, metalness: 0 });
-    const t = w.vm;
-    let tip = new THREE.Vector3(0, 0.5, 0);
+    const inner = new THREE.Group();
+    g.add(inner);
 
-    if (t === 'knife' || t === 'dagger' || t === 'machete' || t === 'katana' || t === 'longsword' || t === 'cleaver' || t === 'sickle') {
-      const len = t === 'dagger' ? 0.26 : t === 'knife' ? 0.3 : t === 'machete' ? 0.5 : t === 'katana' ? 0.72 : t === 'longsword' ? 0.85 : t === 'cleaver' ? 0.34 : 0.34;
-      const wid = t === 'cleaver' ? 0.16 : t === 'machete' ? 0.07 : t === 'katana' ? 0.045 : 0.055;
-      vmBox(g, wid, len, 0.014, 0, len / 2, 0, steel);
-      if (t === 'katana') vmBox(g, 0.02, len * 0.9, 0.02, 0, len / 2, 0.008, vmMat(0xe8edf2, { metalness: 0.9, roughness: 0.15 }));
-      vmBox(g, 0.12, 0.02, 0.05, 0, 0.01, 0, t === 'katana' ? red : darkSteel);
-      vmBox(g, 0.035, 0.2, 0.035, 0, -0.1, 0, darkWood);
-      if (t === 'sickle') vmBox(g, 0.05, 0.3, 0.014, 0.09, len - 0.02, 0, steel, { rz: 0.9 });
-      tip.set(0, len + 0.1, 0);
-    } else if (t === 'bat') {
-      vmCyl(g, 0.028, 0.06, 0.85, 0, 0.38, 0, wood);
-      vmCyl(g, 0.03, 0.03, 0.18, 0, -0.04, 0, darkWood);
-      vmBox(g, 0.05, 0.02, 0.05, 0, 0.05, 0, red);
-    } else if (t === 'stick' || t === 'pipe' || t === 'crowbar') {
-      const m = t === 'pipe' ? darkSteel : t === 'crowbar' ? red : wood;
-      vmCyl(g, 0.022, 0.026, 0.72, 0, 0.3, 0, m);
-      if (t === 'crowbar') vmBox(g, 0.04, 0.14, 0.03, 0.02, 0.68, 0, red, { rz: 0.6 });
-      if (t === 'pipe') vmCyl(g, 0.03, 0.03, 0.08, 0, -0.08, 0, m);
+    const metalTex = vmMetalTex();
+    const woodTex = vmWoodTex();
+    const darkSteel = new THREE.MeshStandardMaterial({ color: 0x2b2f34, map: metalTex, metalness: 0.88, roughness: 0.34 });
+    const blackMetal = new THREE.MeshStandardMaterial({ color: 0x17191c, map: metalTex, metalness: 0.85, roughness: 0.28 });
+    const wornBlade = new THREE.MeshStandardMaterial({ color: 0x4a5058, map: metalTex, metalness: 0.95, roughness: 0.2 });
+    const wood = new THREE.MeshStandardMaterial({ color: 0x8a6038, map: woodTex, metalness: 0.02, roughness: 0.82 });
+    const darkWood = new THREE.MeshStandardMaterial({ color: 0x4a3220, map: woodTex, metalness: 0.02, roughness: 0.9 });
+    const blueWood = new THREE.MeshStandardMaterial({ color: 0x3a6a8a, map: woodTex, metalness: 0.05, roughness: 0.75 });
+    const rust = new THREE.MeshStandardMaterial({ color: 0x6b3520, metalness: 0.5, roughness: 0.85 });
+    const redAccent = new THREE.MeshStandardMaterial({ color: 0x8a1418, metalness: 0.4, roughness: 0.45 });
+    const tape = new THREE.MeshStandardMaterial({ color: 0x1e2022, roughness: 0.95 });
+    const hand = new THREE.MeshStandardMaterial({ color: 0x9a7860, roughness: 0.75, metalness: 0 });
+    const t = w.vm;
+
+    const bx = (ww, hh, dd, x, y, z, m, o = {}) => vmBox(inner, ww, hh, dd, x, y, z, m, o);
+    const cy = (r1, r2, hh, x, y, z, m, o = {}) => vmCyl(inner, r1, r2, hh, x, y, z, m, o);
+
+    if (t === 'knife' || t === 'dagger') {
+      const len = t === 'dagger' ? 0.24 : 0.3;
+      bx(0.035, len, 0.012, 0, 0.16 + len / 2, 0, wornBlade);
+      bx(0.028, 0.07, 0.014, 0, 0.16 + len - 0.02, 0.002, blackMetal);
+      bx(0.075, 0.018, 0.03, 0, 0.15, 0, blackMetal);
+      cy(0.016, 0.018, 0.16, 0, 0.06, 0, darkWood);
+      for (let i = 0; i < 4; i++) bx(0.036, 0.008, 0.02, 0, 0.03 + i * 0.03, 0, tape, { rz: 0.15 });
+    } else if (t === 'machete' || t === 'cleaver' || t === 'sickle') {
+      const broad = t === 'cleaver';
+      const len = broad ? 0.32 : 0.48;
+      bx(broad ? 0.15 : 0.06, len, 0.012, 0, 0.18 + len / 2, 0, wornBlade);
+      if (broad) bx(0.1, 0.02, 0.014, 0.02, 0.18 + len, 0, darkSteel);
+      bx(0.09, 0.02, 0.03, 0, 0.17, 0, blackMetal);
+      cy(0.018, 0.02, 0.14, 0, 0.08, 0, darkWood);
+      if (t === 'sickle') bx(0.05, 0.26, 0.012, 0.12, len + 0.1, 0, wornBlade, { rz: 1.0 });
+    } else if (t === 'katana' || t === 'longsword') {
+      const big = t === 'longsword';
+      const len = big ? 0.82 : 0.66;
+      bx(big ? 0.07 : 0.045, len, 0.014, 0, 0.22 + len / 2, 0, big ? blackMetal : wornBlade);
+      bx(big ? 0.052 : 0.035, len * 0.92, 0.016, 0, 0.22 + len / 2, 0.002, darkSteel);
+      bx(big ? 0.18 : 0.11, 0.022, 0.04, 0, 0.21, 0, blackMetal);
+      cy(0.019, 0.022, big ? 0.22 : 0.18, 0, 0.1, 0, darkWood);
+      for (let i = 0; i < 6; i++) bx(0.044, 0.014, 0.026, 0, 0.04 + i * 0.025, 0, i % 2 ? redAccent : tape, { rz: 0.5 });
+    } else if (t === 'bat' || t === 'stick') {
+      const len = t === 'bat' ? 0.8 : 0.68;
+      cy(t === 'bat' ? 0.06 : 0.036, 0.024, len, 0, 0.16 + len / 2, 0, wood);
+      cy(0.026, 0.026, 0.16, 0, 0.12, 0, darkWood);
+      for (let i = 0; i < 5; i++) bx(0.05, 0.012, 0.05, 0, 0.08 + i * 0.03, 0, tape, { rz: 0.1 });
+      if (t === 'bat') bx(0.13, 0.02, 0.13, 0.02, 0.98, 0, rust);
+    } else if (t === 'pipe' || t === 'crowbar') {
+      cy(0.024, 0.028, 0.7, 0, 0.32, 0, t === 'pipe' ? darkSteel : rust);
+      if (t === 'crowbar') {
+        bx(0.05, 0.14, 0.03, 0.02, 0.7, 0, blackMetal, { rz: 0.65 });
+        bx(0.04, 0.05, 0.03, 0.07, 0.76, 0, blackMetal, { rz: 0.2 });
+      }
+      if (t === 'pipe') cy(0.032, 0.032, 0.1, 0, -0.02, 0, tape);
     } else if (t === 'hammer' || t === 'sledge') {
       const big = t === 'sledge';
-      vmCyl(g, 0.024, 0.03, big ? 0.95 : 0.6, 0, 0.38, 0, wood);
-      vmBox(g, big ? 0.32 : 0.2, big ? 0.14 : 0.1, big ? 0.14 : 0.1, 0, big ? 0.86 : 0.66, 0, darkSteel);
-      if (big) vmBox(g, 0.34, 0.05, 0.15, 0, 0.86, 0, steel);
-    } else if (t === 'axe' || t === 'pickaxe') {
-      vmCyl(g, 0.024, 0.028, 0.8, 0, 0.34, 0, wood);
-      if (t === 'axe') {
-        vmBox(g, 0.05, 0.24, 0.03, 0.14, 0.7, 0, steel, { rz: -0.15 });
-        vmBox(g, 0.2, 0.1, 0.025, 0.12, 0.72, 0, steel);
+      cy(0.026, 0.032, big ? 0.92 : 0.6, 0, 0.4, 0, wood);
+      if (big) {
+        cy(0.075, 0.075, 0.3, 0, 0.92, 0, blackMetal, { rz: Math.PI / 2 });
+        cy(0.077, 0.077, 0.05, 0.14, 0.92, 0, wornBlade, { rz: Math.PI / 2 });
       } else {
-        vmBox(g, 0.05, 0.05, 0.5, 0, 0.72, 0, darkSteel, { rx: 0.4 });
-        vmBox(g, 0.03, 0.03, 0.2, 0, 0.62, -0.22, steel, { rx: 0.4 });
+        bx(0.22, 0.11, 0.11, 0, 0.72, 0, blackMetal);
+        bx(0.23, 0.03, 0.12, 0, 0.72, 0, darkSteel);
+      }
+    } else if (t === 'axe' || t === 'pickaxe') {
+      cy(0.024, 0.03, 0.78, 0, 0.36, 0, t === 'pickaxe' ? blueWood : wood);
+      if (t === 'axe') {
+        bx(0.22, 0.18, 0.04, 0.13, 0.7, 0, blackMetal);
+        bx(0.05, 0.2, 0.03, 0.24, 0.7, 0, wornBlade);
+        bx(0.06, 0.04, 0.05, 0, 0.7, 0, darkSteel);
+      } else {
+        bx(0.04, 0.06, 0.34, 0, 0.74, -0.12, blackMetal, { rx: 0.5 });
+        bx(0.035, 0.02, 0.16, 0, 0.7, -0.27, wornBlade, { rx: 0.5 });
+        bx(0.04, 0.06, 0.34, 0, 0.74, 0.12, blackMetal, { rx: -0.5 });
+        bx(0.05, 0.06, 0.05, 0, 0.72, 0, darkSteel);
       }
     } else if (t === 'spear') {
-      vmCyl(g, 0.02, 0.024, 1.4, 0, 0.55, 0, wood);
-      vmBox(g, 0.07, 0.22, 0.02, 0, 1.32, 0, steel);
-      vmBox(g, 0.03, 0.1, 0.02, 0, 1.22, 0, darkSteel);
-    } else if (t === 'chainsaw' || t === 'saw') {
-      const cs = t === 'chainsaw';
-      vmBox(g, cs ? 0.16 : 0.12, cs ? 0.16 : 0.1, 0.36, 0, 0.1, 0.05, cs ? red : darkSteel);
-      vmBox(g, 0.05, 0.22, 0.05, 0, -0.06, 0.14, darkWood);
-      const barLen = cs ? 0.55 : 0.42;
-      vmBox(g, 0.05, barLen, 0.03, 0, barLen / 2 + 0.18, 0.0, steel);
-      vmBox(g, 0.06, 0.04, 0.05, 0, barLen + 0.16, 0, darkSteel);
-      if (cs) vmBox(g, 0.14, 0.1, 0.1, 0, 0.16, -0.1, darkSteel);
+      cy(0.018, 0.022, 1.3, 0, 0.6, 0, wood);
+      bx(0.07, 0.24, 0.018, 0, 1.36, 0, wornBlade);
+      bx(0.03, 0.1, 0.02, 0, 1.24, 0, blackMetal);
+      bx(0.06, 0.02, 0.03, 0, 1.2, 0, rust);
+    } else if (t === 'chainsaw') {
+      bx(0.17, 0.17, 0.34, 0, 0.12, 0.06, darkSteel);
+      bx(0.1, 0.1, 0.14, 0, 0.2, -0.08, blackMetal);
+      bx(0.15, 0.05, 0.1, 0, 0.05, 0.2, redAccent);
+      cy(0.025, 0.025, 0.16, 0, -0.08, 0.16, darkWood);
+      const barLen = 0.55;
+      bx(0.05, barLen, 0.028, 0, barLen / 2 + 0.2, 0, wornBlade);
+      bx(0.058, barLen * 0.92, 0.034, 0, barLen / 2 + 0.2, 0.002, darkSteel);
+      const teeth = [];
+      for (let i = 0; i < 12; i++) {
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.016, 0.03), blackMetal);
+        tooth.position.set(0, 0.24 + i * 0.045, 0.02);
+        inner.add(tooth);
+        teeth.push(tooth);
+      }
+      g.userData.chainTeeth = teeth;
+      g.userData.chainTop = 0.24;
+      g.userData.chainSpan = 0.5;
+    } else if (t === 'saw') {
+      // arma exotica: garfo/afiador com cabo
+      cy(0.02, 0.024, 0.2, 0, 0.08, 0, darkWood);
+      bx(0.05, 0.05, 0.12, 0, 0.22, 0, blackMetal);
+      for (let i = -1; i <= 1; i++) bx(0.014, 0.34, 0.014, i * 0.03, 0.4, 0, wornBlade);
+      bx(0.1, 0.02, 0.02, 0, 0.57, 0, darkSteel);
     }
 
     // mao no cabo
-    vmBox(g, 0.09, 0.13, 0.1, 0, -0.02, 0.02, hand, { rx: -0.15 });
-    g.userData.tip = tip;
+    bx(0.08, 0.12, 0.09, 0, -0.02, 0.02, hand, { rx: -0.15 });
+    bx(0.06, 0.06, 0.06, 0.03, -0.05, 0.04, hand);
+
+    // pose diagonal (canto inferior direito), grande como nas referencias
+    inner.rotation.set(0.12, -0.32, -0.62);
+    inner.position.set(0.02, -0.06, 0);
+    g.scale.setScalar(1.12);
+    g.userData.tip = new THREE.Vector3(0, 0.6, 0);
     return g;
   }
 
@@ -3141,6 +3386,15 @@
   muzzleSprite.renderOrder = 9;
   weaponRoot.add(muzzleSprite);
   let muzzleT = 0;
+
+  // arco visivel do golpe melee
+  const swingArc = new THREE.Mesh(
+    new THREE.RingGeometry(0.4, 0.9, 24, 1, -0.6, 1.7),
+    new THREE.MeshBasicMaterial({ color: 0xffdada, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+  );
+  swingArc.position.set(0.18, -0.28, -0.85);
+  swingArc.rotation.set(0.25, 0.1, -0.5);
+  camera.add(swingArc);
 
   // ------------------------------------------------------------
   // Estado das armas
@@ -3630,33 +3884,68 @@
     // disparo automatico
     if (triggerHeld && state.locked && w.auto && state.mode === 'play') fireWeapon();
 
-    // animacao do viewmodel
+    // animacao do viewmodel (idle, recuo, recarga, golpe, motosserra)
     if (currentVM) {
-      const baseY = -0.3, baseZ = -0.62;
+      let px = Math.sin(state.time * 1.15) * 0.006;
+      let py = Math.sin(state.time * 1.7) * 0.0045;
+      let pz = 0, rx = 0, rz = 0;
+
       if (w.kind === 'melee') {
         if (swingT >= 0) {
           swingT += dt;
           const dur = Math.min(0.32, w.rate);
           const t = clamp(swingT / dur, 0, 1);
           const arc = Math.sin(t * Math.PI);
-          currentVM.rotation.x = -0.4 - arc * 1.5;
-          currentVM.rotation.z = arc * 0.9;
-          currentVM.position.z = baseZ - arc * 0.28;
-          if (t > 0.32 && !swingHitDone) { swingHitDone = true; doMeleeHit(); }
-          if (t >= 1) { swingT = -1; currentVM.rotation.set(0, 0, 0); currentVM.position.set(0, 0, 0); }
+          rx = -0.45 - arc * 1.5;
+          rz = arc * 0.9;
+          pz = -arc * 0.3;
+          swingArc.material.opacity = arc * 0.4;
+          swingArc.rotation.z = -0.5 - arc * 1.2;
+          swingArc.scale.setScalar(1 + arc * 0.25);
+          if (t > 0.3 && !swingHitDone) { swingHitDone = true; doMeleeHit(); }
+          if (t >= 1) swingT = -1;
         } else {
-          currentVM.rotation.x = damp(currentVM.rotation.x, 0, 12, dt);
-          currentVM.rotation.z = damp(currentVM.rotation.z, 0, 12, dt);
+          swingArc.material.opacity = Math.max(0, swingArc.material.opacity - dt * 5);
+        }
+        // motosserra: corrente girando + vibracao
+        if (w.id === 'chainsaw' && currentVM.userData.chainTeeth) {
+          const teeth = currentVM.userData.chainTeeth;
+          const top = currentVM.userData.chainTop;
+          const span = currentVM.userData.chainSpan;
+          const speed = triggerHeld ? 2.2 : 0.35;
+          for (const tooth of teeth) {
+            tooth.position.y += dt * speed;
+            if (tooth.position.y > top + span) tooth.position.y = top;
+          }
+          if (triggerHeld) {
+            px += Math.sin(state.time * 90) * 0.004;
+            py += Math.cos(state.time * 77) * 0.003;
+            rz += Math.sin(state.time * 66) * 0.02;
+          }
         }
       } else {
-        currentVM.position.z = recoil * 0.09;
-        currentVM.rotation.x = recoil * 0.14;
+        pz = recoil * 0.09;
+        rx = recoil * 0.14;
       }
-      // balanco ao andar
+
+      // recarga: abaixa e gira a arma
+      if (reloadT > 0) {
+        const t = 1 - reloadT / Math.max(0.001, reloadTotal);
+        const dip = Math.sin(clamp(t, 0, 1) * Math.PI);
+        py -= dip * 0.22;
+        rx += dip * 0.6;
+        rz += dip * 0.3;
+      }
+
+      currentVM.position.set(px, py, pz);
+      currentVM.rotation.set(rx, 0, rz);
       weaponRoot.position.x = 0.4 + Math.sin(player.bob) * 0.008;
       weaponRoot.position.y = -0.36 + Math.cos(player.bob * 2) * 0.006;
       weaponRoot.position.z = -0.72;
     }
+
+    // motosserra tem dano continuo
+    if (triggerHeld && w.id === 'chainsaw' && fireCd <= 0) startSwing();
 
     // chama continua e combustivel
     if (w.kind === 'flame' && triggerHeld && state.locked) {
@@ -5124,6 +5413,13 @@
     updateCamera(dt);
     state.shake = Math.max(0, state.shake - dt * 1.8);
     state.hurt = Math.max(0, state.hurt - dt * 1.2);
+    // sangue do jogador: recupera devagar e escurece a visao quando baixo
+    player.blood = Math.min(5, player.blood + dt * 0.03);
+    updateBodyHUD(dt);
+    state.goreEdge = Math.max(0, (state.goreEdge || 0) - dt * 0.9);
+    const bloodEdges = $('#blood-edges');
+    if (bloodEdges) bloodEdges.style.opacity = (state.goreEdge * 0.55).toFixed(2);
+
     updateHurtUI();
     updateFPS(rawDt);
 
@@ -5148,6 +5444,7 @@
       const ap = arm.mesh.getWorldPosition(new THREE.Vector3());
       m.slicePart(arm, ap.clone().add(new THREE.Vector3(0, 0.02, 0)), new THREE.Vector3(0.4, -1, 0).normalize(), { cut: 1.3, dmg: 2 });
       m.stagger(new THREE.Vector3(1, 0, 0), 2);
+      m.knockDown(new THREE.Vector3(0.4, 0, 1), true);
     }, 400);
   }
 
@@ -5163,6 +5460,18 @@
     }
     if (debug.zombie) {
       spawnMannequin({ x: 2.2, z: Math.max(1, player.pos.z - 3.6), type: 'zombie' });
+    }
+    if (params.get('hurt') === '1') {
+      player.blood = 2.1;
+      player.damage = { head: 0.35, torso: 0.82, armL: 0.5, armR: 0.2, legL: 0.62, legR: 0.1 };
+    }
+    if (params.get('soldier') === '1') {
+      spawnMannequin({ x: -2.2, z: Math.max(1, player.pos.z - 4.5), type: 'normal', look: 'soldier' });
+    }
+    if (params.get('saw') === '1') {
+      selectWeapon(WEAPONS.findIndex((w) => w.id === 'chainsaw'));
+      triggerHeld = true;
+      setInterval(() => startSwing(), 260);
     }
     if (debug.surgery) {
       setTimeout(() => {
@@ -5187,12 +5496,28 @@
   // ============================================================
   // BOOT
   // ============================================================
+  function buildGrain() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const img = g.createImageData(128, 128);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = Math.random() * 255;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+      img.data[i + 3] = 46;
+    }
+    g.putImageData(img, 0, 0);
+    const el = $('#grain');
+    if (el) el.style.backgroundImage = `url(${c.toDataURL()})`;
+  }
+
   function boot() {
     buildMenuCards();
     renderThumbnails();
     // refaz os cards agora que as miniaturas existem
     buildMenuCards();
     buildDust();
+    buildGrain();
     buildPlayerBody();
     selectWeapon(0);
     loadMap(state.mapId);
