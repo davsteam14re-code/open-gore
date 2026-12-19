@@ -1,0 +1,175 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+bg_color = Color(0.08, 0.08, 0.1, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.12, 0.1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="Config" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Escurecer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Painel" type="PanelContainer" parent="Centro"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1")
+
+[node name="Margem" type="MarginContainer" parent="Centro/Painel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
+
+[node name="Box" type="VBoxContainer" parent="Centro/Painel/Margem"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Titulo" type="Label" parent="Centro/Painel/Margem/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.3, 0.24, 1)
+theme_override_font_sizes/font_size = 30
+text = "CONFIGURAÇÕES"
+horizontal_alignment = 1
+
+[node name="Grade" type="GridContainer" parent="Centro/Painel/Margem/Box"]
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="RotuloVolume" type="Label" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+text = "Volume geral"
+
+[node name="Volume" type="HSlider" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 100.0
+value = 80.0
+
+[node name="RotuloMusica" type="Label" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+text = "Volume música"
+
+[node name="Musica" type="HSlider" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 100.0
+value = 70.0
+
+[node name="RotuloSfx" type="Label" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+text = "Volume efeitos"
+
+[node name="Sfx" type="HSlider" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 100.0
+value = 90.0
+
+[node name="RotuloResolucao" type="Label" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+text = "Resolução"
+
+[node name="Resolucao" type="OptionButton" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RotuloTelaCheia" type="Label" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+text = "Tela cheia"
+
+[node name="TelaCheia" type="CheckButton" parent="Centro/Painel/Margem/Box/Grade"]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="RotuloSens" type="Label" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+text = "Sensibilidade"
+
+[node name="Sensibilidade" type="HSlider" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 100.0
+value = 30.0
+
+[node name="RotuloFov" type="Label" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+text = "Campo de visão"
+
+[node name="Fov" type="HSlider" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 50.0
+max_value = 110.0
+value = 78.0
+
+[node name="RotuloGraficos" type="Label" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+text = "Gráficos"
+
+[node name="Graficos" type="OptionButton" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RotuloInverter" type="Label" parent="Centro/Painel/Margem/Box/Grade"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+text = "Inverter eixo Y"
+
+[node name="InverterY" type="CheckButton" parent="Centro/Painel/Margem/Box/Grade"]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="Voltar" type="Button" parent="Centro/Painel/Margem/Box"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Voltar"

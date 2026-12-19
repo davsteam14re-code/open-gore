@@ -1,0 +1,148 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+
+[sub_resource type="Gradient" id="Gradient_1"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.04, 0.04, 0.06, 1, 0.1, 0.03, 0.04, 1, 0.03, 0.03, 0.045, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_1"]
+gradient = SubResource("Gradient_1")
+width = 512
+height = 288
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Fundo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_1")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="Centro"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Titulo" type="Label" parent="Centro/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.23, 0.16, 1)
+theme_override_font_sizes/font_size = 76
+text = "PROJECT OMEGA"
+horizontal_alignment = 1
+
+[node name="Subtitulo" type="Label" parent="Centro/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+text = "sandbox de física, ragdoll e ação"
+horizontal_alignment = 1
+
+[node name="Espaco" type="Control" parent="Centro/Box"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Botoes" type="VBoxContainer" parent="Centro/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Jogar" type="Button" parent="Centro/Box/Botoes"]
+custom_minimum_size = Vector2(340, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Jogar"
+
+[node name="Continuar" type="Button" parent="Centro/Box/Botoes"]
+custom_minimum_size = Vector2(340, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Continuar"
+
+[node name="NovoJogo" type="Button" parent="Centro/Box/Botoes"]
+custom_minimum_size = Vector2(340, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Novo jogo"
+
+[node name="Mapas" type="Button" parent="Centro/Box/Botoes"]
+custom_minimum_size = Vector2(340, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Mapas"
+
+[node name="Editor" type="Button" parent="Centro/Box/Botoes"]
+custom_minimum_size = Vector2(340, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Editor Sandbox"
+
+[node name="Personalizacao" type="Button" parent="Centro/Box/Botoes"]
+custom_minimum_size = Vector2(340, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Personalização"
+
+[node name="Veiculos" type="Button" parent="Centro/Box/Botoes"]
+custom_minimum_size = Vector2(340, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Veículos"
+
+[node name="Configuracoes" type="Button" parent="Centro/Box/Botoes"]
+custom_minimum_size = Vector2(340, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Configurações"
+
+[node name="Creditos" type="Button" parent="Centro/Box/Botoes"]
+custom_minimum_size = Vector2(340, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Créditos"
+
+[node name="Sair" type="Button" parent="Centro/Box/Botoes"]
+custom_minimum_size = Vector2(340, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Sair"
+
+[node name="Rodape" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -34.0
+offset_right = -16.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.5, 0.5, 0.55, 1)
+theme_override_font_sizes/font_size = 13
+text = "PROJECT OMEGA v0.1  ·  Godot 4.8  ·  GDScript puro"
