@@ -1,2 +1,5 @@
 edge-log.txt
 edge-final-log.txt
+godot/.godot/
+godot/build/
+*.exe

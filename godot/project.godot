@@ -1,0 +1,71 @@
+; Engine configuration file.
+; ADVANCED PHYSICS SANDBOX - Godot 4.8
+config_version=5
+
+[application]
+
+config/name="ADVANCED PHYSICS SANDBOX"
+config/description="Sandbox de fisica, ragdoll e gore para PC. Todos os assets sao gerados proceduralmente."
+run/main_scene="res://scenes/menus/main_menu.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="res://assets/icons/icon.svg"
+boot_splash/bg_color=Color(0.02, 0.02, 0.025, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+Settings="*res://autoload/settings.gd"
+GameState="*res://autoload/game_state.gd"
+AudioManager="*res://autoload/audio_manager.gd"
+GoreManager="*res://autoload/gore_manager.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=1
+
+[dotnet]
+
+project/assembly_name="AdvancedPhysicsSandbox"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[layer_names]
+
+3d_physics/layer_1="World"
+3d_physics/layer_2="Player"
+3d_physics/layer_3="Props"
+3d_physics/layer_4="Ragdoll"
+3d_physics/layer_5="Interactable"
+3d_physics/layer_6="Weapon"
+
+[physics]
+
+3d/default_gravity=9.8
+common/physics_ticks_per_second=60
+3d/solver/solver_iterations=12
+3d/sleep_threshold_linear=0.08
+3d/sleep_threshold_angular=0.1
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.web="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+anti_aliasing/quality/msaa_3d=0
+anti_aliasing/quality/screen_space_aa=0
+environment/defaults/default_clear_color=Color(0.012, 0.012, 0.018, 1)
+occlusion_culling/use_occlusion_culling=true
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=1
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
