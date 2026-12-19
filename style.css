@@ -1,0 +1,455 @@
+/* ============================================================
+   OPEN GORE - interface
+   Estilo: painel de vidro escuro, tipografia limpa e acento vermelho.
+   ============================================================ */
+
+:root {
+  --bg: #0b0d11;
+  --panel: rgba(13, 16, 21, 0.82);
+  --panel-2: rgba(20, 24, 31, 0.9);
+  --line: rgba(255, 255, 255, 0.09);
+  --text: #e8ebef;
+  --muted: #9aa3ad;
+  --red: #d31626;
+  --red-soft: #ff4d5e;
+  --bone: #e7dfc9;
+  --green: #8fb87a;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#game { position: fixed; inset: 0; }
+#game canvas { display: block; width: 100%; height: 100%; }
+
+.hidden { display: none !important; }
+
+#vignette {
+  position: fixed; inset: 0; pointer-events: none; z-index: 10;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.34) 100%);
+}
+
+#hurt-flash {
+  position: fixed; inset: 0; pointer-events: none; z-index: 15; opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(190, 10, 24, 0.55) 100%);
+  transition: opacity 0.35s ease-out;
+}
+#hurt-flash.show { opacity: 1; transition: none; }
+
+/* ============================ HUD ============================ */
+
+#hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+
+.panel-chip {
+  background: rgba(9, 11, 15, 0.55);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: var(--radius);
+}
+
+.hud-stats {
+  position: absolute; top: 16px; left: 16px;
+  display: flex; gap: 16px; padding: 9px 14px;
+  font-size: 12.5px; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.stat { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.stat-dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+.stat-dot.blood { background: #d31626; color: #d31626; }
+.stat-dot.bone { background: #d9cfb6; color: #d9cfb6; }
+.stat-dot.head { background: #ff7a86; color: #ff7a86; }
+.stat-dot.zombie { background: #8fb87a; color: #8fb87a; }
+
+#fps {
+  position: absolute; top: 16px; right: 16px; padding: 8px 12px;
+  font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------- mira --------------------------- */
+
+#crosshair {
+  position: absolute; left: 50%; top: 50%; width: 28px; height: 28px;
+  transform: translate(-50%, -50%);
+  transition: transform 0.08s ease-out;
+}
+#crosshair i {
+  position: absolute; background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+  transition: background 0.1s;
+}
+#crosshair i:nth-child(1) { left: 50%; top: 0; width: 2px; height: 8px; transform: translateX(-50%); }
+#crosshair i:nth-child(2) { left: 50%; bottom: 0; width: 2px; height: 8px; transform: translateX(-50%); }
+#crosshair i:nth-child(3) { top: 50%; left: 0; height: 2px; width: 8px; transform: translateY(-50%); }
+#crosshair i:nth-child(4) { top: 50%; right: 0; height: 2px; width: 8px; transform: translateY(-50%); }
+#crosshair b {
+  position: absolute; left: 50%; top: 50%; width: 3px; height: 3px;
+  background: #fff; border-radius: 50%; transform: translate(-50%, -50%);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+}
+#crosshair.hit i, #crosshair.hit b { background: var(--red-soft); }
+#crosshair.kick { transform: translate(-50%, -50%) scale(1.35); }
+
+#hitmarker {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  color: var(--red-soft); font-size: 20px; font-weight: 700; opacity: 0;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.8); pointer-events: none;
+}
+#hitmarker.show { animation: hitmark 0.22s ease-out; }
+@keyframes hitmark {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
+}
+
+/* --------------------------- arma --------------------------- */
+
+#weapon-hud {
+  position: absolute; right: 16px; bottom: 16px; padding: 11px 16px 13px;
+  min-width: 180px; text-align: right;
+}
+#weapon-name {
+  font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--muted); font-weight: 700;
+}
+#weapon-ammo {
+  font-size: 30px; font-weight: 800; line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+#weapon-ammo small { font-size: 13px; color: var(--muted); font-weight: 500; }
+#reload-label {
+  margin-top: 2px; font-size: 10.5px; letter-spacing: 0.12em;
+  color: var(--red-soft); animation: blink 0.7s steps(2) infinite;
+}
+@keyframes blink { 50% { opacity: 0.3; } }
+
+/* ------------------------- dicas / toast ------------------------- */
+
+#hint-bar {
+  position: absolute; left: 16px; bottom: 16px; max-width: 44vw;
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
+  font-size: 11px; color: rgba(255, 255, 255, 0.55);
+}
+#hint-bar b { color: rgba(255, 255, 255, 0.9); font-weight: 600; }
+
+#toast {
+  position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%);
+  font-size: 22px; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #fff; opacity: 0;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8), 0 0 2px #000;
+  white-space: nowrap; pointer-events: none;
+}
+#toast.show { animation: toast 1.6s ease-out; }
+#toast.gore { color: var(--red-soft); }
+@keyframes toast {
+  0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.96); }
+  12% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+}
+
+#aim-prompt {
+  position: absolute; left: 50%; top: calc(50% + 34px); transform: translateX(-50%);
+  font-size: 11.5px; color: rgba(255, 255, 255, 0.8);
+  background: rgba(9, 11, 15, 0.55); border: 1px solid var(--line);
+  border-radius: 100px; padding: 4px 12px; opacity: 0; transition: opacity 0.15s;
+  white-space: nowrap;
+}
+#aim-prompt.show { opacity: 1; }
+
+/* ========================= MENU ========================= */
+
+.screen {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 3vh 4vw;
+}
+
+#menu {
+  background: linear-gradient(100deg, rgba(8, 10, 14, 0.88) 0%, rgba(8, 10, 14, 0.6) 36%, rgba(8, 10, 14, 0.02) 64%, rgba(8, 10, 14, 0.32) 100%);
+}
+
+.menu-card {
+  width: min(432px, 92vw); max-height: 94vh; overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 18px; padding: 26px 26px 20px;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  scrollbar-width: thin;
+}
+.menu-card::-webkit-scrollbar { width: 8px; }
+.menu-card::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 4px; }
+
+.brand { margin-bottom: 22px; }
+.logo {
+  margin: 0; font-size: clamp(40px, 5vw, 56px); line-height: 0.92;
+  font-weight: 900; letter-spacing: 0.02em; color: #fff;
+}
+.logo span { display: block; color: var(--red); }
+.tagline {
+  margin: 10px 0 0; font-size: 12px; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.menu-nav { display: flex; flex-direction: column; gap: 8px; }
+
+.btn {
+  pointer-events: auto; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 12px 15px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--line); border-radius: 10px;
+  color: var(--text); font: inherit; font-size: 14px; font-weight: 600;
+  letter-spacing: 0.02em; text-align: left;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.2); }
+.btn:active { transform: translateY(1px); }
+.btn.primary {
+  background: linear-gradient(180deg, #e0182a, #b30e1d);
+  border-color: transparent; color: #fff;
+  box-shadow: 0 8px 24px rgba(211, 22, 38, 0.3);
+}
+.btn.primary:hover { background: linear-gradient(180deg, #f02135, #c81223); }
+.btn.primary small {
+  font-size: 11px; font-weight: 600; opacity: 0.75;
+  text-transform: uppercase; letter-spacing: 0.1em;
+}
+.btn.ghost {
+  width: auto; padding: 6px 12px; font-size: 11px;
+  color: var(--muted); background: transparent;
+}
+.btn.tiny { width: auto; padding: 4px 10px; font-size: 10px; letter-spacing: 0.12em; }
+
+.menu-panels { margin-top: 14px; }
+.panel {
+  border-top: 1px solid var(--line); padding-top: 14px;
+  animation: panel-in 0.18s ease-out;
+}
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.panel-head h2 { margin: 0; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.panel-note { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.map-card, .weapon-card {
+  pointer-events: auto; cursor: pointer; position: relative;
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.15s, transform 0.1s, background 0.15s;
+  text-align: left; color: inherit; font: inherit; padding: 0;
+}
+.map-card:hover, .weapon-card:hover { border-color: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
+.map-card.selected, .weapon-card.selected {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red) inset, 0 6px 20px rgba(211, 22, 38, 0.25);
+}
+.map-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #222; }
+.map-card .map-info { padding: 7px 9px 8px; }
+.map-card strong { display: block; font-size: 12.5px; }
+.map-card small { color: var(--muted); font-size: 10.5px; }
+
+.weapon-card { padding: 9px 10px; }
+.weapon-card strong { display: block; font-size: 12.5px; }
+.weapon-card small {
+  display: block; margin-top: 2px; color: var(--muted);
+  font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.weapon-card .mini-stats { display: flex; gap: 6px; margin-top: 6px; }
+.weapon-card .mini-stats i {
+  height: 3px; flex: 1; border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.weapon-card .mini-stats i.on { background: var(--red-soft); }
+
+.sound-row { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; }
+.sound-label {
+  width: 64px; flex: 0 0 auto; font-size: 10px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted);
+}
+.sound-row .btn { width: auto; flex: 0 0 auto; }
+.sound-row input[type="range"] {
+  flex: 1; accent-color: var(--red); height: 4px;
+}
+
+.menu-foot {
+  display: flex; justify-content: space-between; margin-top: 16px;
+  font-size: 10px; color: rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+.menu-preview {
+  width: min(46vw, 720px); aspect-ratio: 16 / 9;
+  border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(10, 12, 16, 0.35) center / cover no-repeat;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  position: relative; overflow: hidden;
+  backdrop-filter: blur(2px);
+}
+.menu-preview::after {
+  content: attr(data-label);
+  position: absolute; left: 16px; bottom: 14px;
+  font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+.menu-preview::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.5));
+}
+
+/* ========================= PAUSA ========================= */
+
+#pause {
+  justify-content: center; z-index: 45;
+  background: rgba(6, 8, 11, 0.55);
+  backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+}
+.pause-card {
+  width: min(330px, 92vw); display: flex; flex-direction: column; gap: 9px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 16px; padding: 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+.pause-card h2 {
+  margin: 0 0 8px; font-size: 13px; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+/* ========================= CIRURGIA ========================= */
+
+#surgery-hud { position: fixed; inset: 0; z-index: 22; pointer-events: none; }
+
+#surgery-title {
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; letter-spacing: 0.24em; color: rgba(255, 255, 255, 0.65);
+  text-transform: uppercase; white-space: nowrap;
+}
+#surgery-title span { color: var(--red-soft); }
+
+#vitals {
+  position: absolute; left: 16px; top: 16px; width: 306px;
+  padding: 12px 14px 13px;
+}
+.vitals-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 10.5px; letter-spacing: 0.16em; color: var(--muted);
+  margin-bottom: 9px; text-transform: uppercase;
+}
+.vitals-head b { color: #7fd6a2; font-weight: 700; }
+.vitals-head b.dead { color: var(--red-soft); }
+.vit-row {
+  display: grid; grid-template-columns: 62px 1fr 42px;
+  align-items: center; gap: 8px; margin-top: 6px;
+  font-size: 10px; color: var(--muted); letter-spacing: 0.08em;
+}
+.vit-row b {
+  text-align: right; font-size: 11px; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.vit-bar { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+.vit-bar i {
+  display: block; height: 100%; width: 60%; border-radius: 3px;
+  background: linear-gradient(90deg, #9e1220, var(--red-soft));
+  transition: width 0.2s linear;
+}
+.vit-bar i.ok { background: linear-gradient(90deg, #3f8f62, #7fd6a2); }
+
+#surgery-prompt {
+  position: absolute; left: 50%; top: calc(50% + 34px); transform: translateX(-50%);
+  font-size: 12px; color: #fff; background: rgba(9, 11, 15, 0.6);
+  border: 1px solid var(--line); border-radius: 100px; padding: 5px 14px;
+  opacity: 0; transition: opacity 0.12s; white-space: nowrap;
+}
+#surgery-prompt.show { opacity: 1; }
+
+#suture {
+  position: absolute; left: 50%; top: 58%; transform: translateX(-50%);
+  width: min(320px, 60vw); padding: 10px 12px;
+  background: rgba(9, 11, 15, 0.72); border: 1px solid var(--line);
+  border-radius: 10px; backdrop-filter: blur(8px);
+}
+.suture-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 10px; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase;
+}
+.suture-head b { color: var(--text); font-variant-numeric: tabular-nums; }
+.suture-bar { height: 8px; margin: 7px 0 5px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.suture-bar i {
+  display: block; height: 100%; width: 0%; border-radius: 5px;
+  background: linear-gradient(90deg, #b30e1d, #ff6b78);
+  transition: width 0.08s linear;
+}
+#suture small { font-size: 10px; color: var(--muted); }
+
+#tool-bar {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  display: flex; gap: 7px; pointer-events: auto;
+}
+.tool {
+  cursor: pointer; min-width: 94px; min-height: 62px;
+  background: rgba(9, 11, 15, 0.6); border: 1px solid var(--line);
+  border-radius: 9px; padding: 7px 10px 8px;
+  color: var(--muted); font: inherit; text-align: left;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  backdrop-filter: blur(8px);
+}
+.tool:hover { border-color: rgba(255, 255, 255, 0.25); color: var(--text); }
+.tool.selected {
+  border-color: var(--red); color: #fff;
+  background: rgba(211, 22, 38, 0.16);
+  box-shadow: 0 0 0 1px var(--red) inset;
+}
+.tool kbd {
+  display: inline-block; font: inherit; font-size: 9px; color: var(--red-soft);
+  border: 1px solid rgba(255, 77, 94, 0.4); border-radius: 3px;
+  padding: 0 4px; margin-right: 5px; line-height: 14px;
+}
+.tool strong { display: block; font-size: 11px; font-weight: 600; margin-top: 2px; }
+
+#surgery-help {
+  position: absolute; right: 16px; top: 16px; width: min(310px, 34vw);
+  padding: 10px 12px; pointer-events: auto;
+}
+#surgery-help-body { margin-top: 8px; font-size: 11px; line-height: 1.55; color: var(--muted); }
+#surgery-help-body p { margin: 0 0 6px; color: var(--text); }
+#surgery-help-body b { color: var(--red-soft); font-weight: 600; }
+#surgery-help-body ul { margin: 0; padding-left: 16px; }
+#surgery-help-body li { margin-bottom: 4px; }
+
+#webgl-error {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: #111; color: #eee; font-size: 16px; z-index: 100;
+}
+
+/* ========================= RESPONSIVO ========================= */
+
+@media (max-width: 900px) {
+  .menu-preview { display: none; }
+  #menu { justify-content: center; }
+  .menu-card { width: min(520px, 94vw); }
+  #hint-bar { display: none; }
+  #weapon-hud { min-width: 140px; }
+  .hud-stats { gap: 10px; font-size: 11px; }
+}
+
+@media (max-height: 560px) {
+  .brand { margin-bottom: 12px; }
+  .logo { font-size: 34px; }
+  .tagline { margin-top: 6px; }
+  .btn { padding: 9px 12px; font-size: 12.5px; }
+  .menu-card { padding: 18px; }
+}

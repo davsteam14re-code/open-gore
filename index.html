@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPEN GORE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game"></div>
+  <div id="vignette"></div>
+  <div id="hurt-flash"></div>
+
+  <!-- ================= HUD DE JOGO ================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-stats panel-chip">
+      <div class="stat"><span class="stat-dot blood"></span><span id="stat-blood">0.0 L</span></div>
+      <div class="stat"><span class="stat-dot bone"></span><span id="stat-limbs">0 membros</span></div>
+      <div class="stat"><span class="stat-dot head"></span><span id="stat-heads">0 headshots</span></div>
+      <div class="stat"><span class="stat-dot zombie"></span><span id="stat-dummies">0 alvos</span></div>
+    </div>
+    <div id="fps" class="panel-chip">60 FPS</div>
+
+    <div id="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+    <div id="hitmarker">✕</div>
+
+    <div id="weapon-hud" class="panel-chip">
+      <div id="weapon-name">Pistola</div>
+      <div id="weapon-ammo">12 <small>/ ∞</small></div>
+      <div id="reload-label" class="hidden">RECARREGANDO…</div>
+    </div>
+
+    <div id="hint-bar">
+      <span><b>WASD</b> mover</span>
+      <span><b>Clique</b> atacar</span>
+      <span><b>R</b> recarregar</span>
+      <span><b>1-9</b> armas</span>
+      <span><b>T/G</b> alvos</span>
+      <span><b>V</b> câmera</span>
+      <span><b>M</b> cirurgia</span>
+      <span><b>F</b> reiniciar</span>
+      <span><b>Esc</b> menu</span>
+    </div>
+
+    <div id="toast"></div>
+    <div id="aim-prompt"></div>
+  </div>
+
+  <!-- ================= HUD DA CIRURGIA ================= -->
+  <div id="surgery-hud" class="hidden">
+    <div id="vitals" class="panel-chip">
+      <div class="vitals-head"><span>PACIENTE 01</span><b id="vit-status">ESTÁVEL</b></div>
+      <div class="vit-row"><span>BPM</span><div class="vit-bar"><i id="bar-bpm"></i></div><b id="vit-bpm">82</b></div>
+      <div class="vit-row"><span>PRESSÃO</span><div class="vit-bar"><i id="bar-bp"></i></div><b id="vit-bp">118</b></div>
+      <div class="vit-row"><span>O₂</span><div class="vit-bar"><i id="bar-o2"></i></div><b id="vit-o2">98</b></div>
+      <div class="vit-row"><span>SANGUE</span><div class="vit-bar"><i id="bar-blood"></i></div><b id="vit-blood">5.0</b></div>
+    </div>
+
+    <div id="surgery-title">MODO CIRURGIA <span>· OPEN GORE</span></div>
+    <div id="surgery-prompt"></div>
+
+    <div id="suture" class="hidden">
+      <div class="suture-head"><span>SUTURA</span><b id="suture-pct">0%</b></div>
+      <div class="suture-bar"><i id="suture-fill"></i></div>
+      <small>segure o clique com a mira dentro da ferida</small>
+    </div>
+
+    <div id="tool-bar"></div>
+
+    <div id="surgery-help" class="panel-chip">
+      <button id="btn-surgery-help" class="btn tiny">AJUDA · H</button>
+      <div id="surgery-help-body" class="hidden">
+        <p><b>1-5</b> trocar ferramenta · <b>clique</b> usar · <b>M</b> sair da cirurgia</p>
+        <ul>
+          <li><b>Bisturi:</b> corte o tronco para abrir a cavidade; corte a cabeça e a perna para expor crânio e fêmur.</li>
+          <li><b>Pinça:</b> puxe órgãos para fora (viram itens físicos) ou recoloque-os. Também reposiciona ossos soltos.</li>
+          <li><b>Agulha:</b> perto de uma ferida, segure o clique com a mira DENTRO dela até fechar. Costurar fora puxa o fio e sangra mais.</li>
+          <li><b>Serra óssea:</b> corte costelas e o fêmur exposto.</li>
+          <li><b>Afastador:</b> escancare a cavidade para ver os órgãos.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MENU PRINCIPAL ================= -->
+  <div id="menu" class="screen">
+    <div class="menu-card">
+      <header class="brand">
+        <h1 class="logo">OPEN<span>GORE</span></h1>
+        <p class="tagline">sandbox de gore com física</p>
+      </header>
+
+      <nav class="menu-nav">
+        <button id="btn-play" class="btn primary">Jogar<small id="play-map-name">Room</small></button>
+        <button id="btn-maps" class="btn">Mapas</button>
+        <button id="btn-weapons" class="btn">Armas</button>
+        <button id="btn-sound" class="btn">Som: ligado</button>
+      </nav>
+
+      <div class="menu-panels">
+        <section id="panel-maps" class="panel hidden">
+          <div class="panel-head"><h2>Mapas</h2><button class="btn ghost close-panel">voltar</button></div>
+          <div id="map-grid" class="cards"></div>
+        </section>
+
+        <section id="panel-weapons" class="panel hidden">
+          <div class="panel-head"><h2>Arsenal</h2><button class="btn ghost close-panel">voltar</button></div>
+          <div id="weapon-grid" class="cards weapons"></div>
+        </section>
+
+        <section id="panel-sound" class="panel hidden">
+          <div class="panel-head"><h2>Som</h2><button class="btn ghost close-panel">voltar</button></div>
+          <div class="sound-row">
+            <button id="btn-mute" class="btn">Mudo</button>
+            <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume geral" />
+          </div>
+          <div class="sound-row"><span class="sound-label">Efeitos</span><input id="vol-sfx" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume dos efeitos" /></div>
+          <div class="sound-row"><span class="sound-label">Gritos</span><input id="vol-voice" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume dos gritos" /></div>
+          <div class="sound-row"><span class="sound-label">Ambiente</span><input id="vol-amb" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume do ambiente" /></div>
+          <p class="panel-note">Tiros, impactos, gritos e sons da cirurgia são sintetizados via WebAudio.</p>
+        </section>
+      </div>
+
+      <footer class="menu-foot">
+        <span>PC · teclado + mouse</span>
+        <span id="menu-map-tag">Room</span>
+      </footer>
+    </div>
+    <div class="menu-preview" id="menu-preview"></div>
+  </div>
+
+  <!-- ================= PAUSA ================= -->
+  <div id="pause" class="screen hidden">
+    <div class="pause-card">
+      <h2>Pausado</h2>
+      <button id="btn-resume" class="btn primary">Continuar</button>
+      <button id="btn-restart" class="btn">Reiniciar arena</button>
+      <button id="btn-pause-map" class="btn">Trocar mapa</button>
+      <button id="btn-pause-sound" class="btn">Som: ligado</button>
+      <p class="panel-note">Clique em continuar para travar o mouse novamente.</p>
+    </div>
+  </div>
+
+  <div id="webgl-error" class="hidden">WebGL não disponível neste navegador.</div>
+
+  <script>
+    // Captura de erros (usada também na validação headless).
+    window.__errors = [];
+    window.addEventListener('error', function (e) {
+      window.__errors.push(String(e.message || e.error));
+      document.documentElement.setAttribute('data-js-error', String(e.message || e.error));
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      window.__errors.push('promise: ' + String(e.reason));
+      document.documentElement.setAttribute('data-js-error', 'promise: ' + String(e.reason));
+    });
+  </script>
+  <script src="lib/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
