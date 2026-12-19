@@ -109,7 +109,7 @@ func _process_free(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var sens: float = Settings.sensitivity * 0.01
+		var sens: float = Settings.sensitivity * 0.007
 		if mode == Mode.FREE:
 			_free_yaw -= event.relative.x * sens
 			_free_pitch = clampf(_free_pitch - event.relative.y * sens, -89.0, 89.0)

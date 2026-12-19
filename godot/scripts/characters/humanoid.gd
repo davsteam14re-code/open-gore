@@ -81,6 +81,7 @@ var _region_parts: Dictionary = {}
 var _crouched := false
 var _xray := false
 var _organs: Array[MeshInstance3D] = []
+var _blood_stains: Array = []
 
 
 func _ready() -> void:
@@ -617,6 +618,7 @@ func apply_damage(amount: float, hit_pos: Vector3, dir: Vector3) -> void:
 	health_changed.emit(health, max_health)
 	set_expression("pain", clampf(amount / 30.0, 0.4, 1.0), 1.2)
 	GoreManager.spawn_blood(hit_pos, -dir.normalized(), clampf(amount / 25.0, 0.6, 2.0))
+	add_blood_stain(hit_pos, clampf(amount / 35.0, 0.7, 1.8))
 	if amount > 30.0:
 		GoreManager.spawn_gibs(hit_pos, dir, 2)
 	if ragdoll and ragdoll.active:
@@ -673,6 +675,28 @@ func get_bone_global_position(bone: String) -> Vector3:
 	if idx < 0:
 		return global_position + Vector3(0, 1.2, 0)
 	return (skeleton.global_transform * skeleton.get_bone_global_pose(idx)).origin
+
+
+func add_blood_stain(world_pos: Vector3, size: float) -> void:
+	var best: BoneAttachment3D = null
+	var best_d := INF
+	for bone in _attachments:
+		var att: BoneAttachment3D = _attachments[bone]
+		if not is_instance_valid(att):
+			continue
+		var d := att.global_position.distance_squared_to(world_pos)
+		if d < best_d:
+			best_d = d
+			best = att
+	if best == null:
+		return
+	var local := best.to_local(world_pos)
+	var stain := BloodStain.create(best, local + Vector3(randf_range(-0.03, 0.03), randf_range(-0.03, 0.03), 0.01), size)
+	_blood_stains.append(stain)
+	if _blood_stains.size() > 14:
+		var old = _blood_stains.pop_front()
+		if is_instance_valid(old):
+			old.queue_free()
 
 
 func play_action(name: String, duration: float) -> void:

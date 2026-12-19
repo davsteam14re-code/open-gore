@@ -13,7 +13,7 @@ var graphics_preset := 1
 var resolution := Vector2i(1600, 900)
 var fullscreen := false
 var fps_limit := 120
-var sensitivity := 0.22
+var sensitivity := 0.12
 var invert_y := false
 var shadow_quality := 2
 var render_distance := 80.0
@@ -97,6 +97,8 @@ func load_settings() -> void:
 	shadow_quality = cfg.get_value("video", "shadow_quality", shadow_quality)
 	render_distance = cfg.get_value("video", "render_distance", render_distance)
 	sensitivity = cfg.get_value("gameplay", "sensitivity", sensitivity)
+	if is_equal_approx(sensitivity, 0.22):
+		sensitivity = 0.12
 	invert_y = cfg.get_value("gameplay", "invert_y", invert_y)
 	language = cfg.get_value("gameplay", "language", language)
 
